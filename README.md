@@ -1,5 +1,7 @@
 # Snackventory
 
+<img src="screenshot-store.webp" width="280" alt="A floating convenience store at dusk, snack models on its shelves and a cat out front"> <img src="screenshot-item.webp" width="280" alt="An item card for a low-poly double cheeseburger, rated common, with a game-style description">
+
 A food diary that turns every photo of your food into a little low-poly 3D model, gives it a rarity and a video-game description, and stocks it on the shelves of a floating PS1-style convenience store. The weather around the store matches the real weather where you are.
 
 This repo is for making **your own copy**. It runs entirely in your browser: there is no server and no account, your photos go to Claude using **your own Anthropic API key**, and your bag of items stays on your device. Nobody else sees your key, your photos, or your bag.

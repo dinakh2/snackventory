@@ -161,7 +161,7 @@ const Store = {
 const WX_KINDS = ['clear', 'cloudy', 'fog', 'drizzle', 'rain', 'storm', 'snow'];
 const isPhoto = p => typeof p === 'string' && p.length < 1500000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(p);
 const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
-const fin = (v, a, b) => { v = Number(v); return isFinite(v) && v >= a && v <= b ? v : null; };
+const fin = (v, a, b) => typeof v === 'number' && isFinite(v) && v >= a && v <= b ? v : null;
 
 // only plain json numbers/strings/bools/arrays/objects survive, renderer clamps everything again anyway
 function cleanJSON(v, depth = 0){
