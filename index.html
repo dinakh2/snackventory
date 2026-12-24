@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src https://api.anthropic.com https://nominatim.openstreetmap.org https://api.open-meteo.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Snackventory</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Snackventory">
+<meta name="theme-color" content="#07081f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div id="sky"></div>
+<canvas id="c"></canvas>
+<div class="fx" id="vig"></div>
+<div class="fx" id="flash"></div>
+<div class="fx" id="scan"></div>
+<div class="fx" id="grain"></div>
+
+<div class="hud" id="top"><span id="clock"></span><span class="r"><span class="gold" id="count">00 ITEMS</span><button id="menuBtn" aria-label="Menu">≡</button><button id="snd" aria-label="Sound off" aria-pressed="false"></button></span></div>
+<button class="win" id="back">◀ BACK</button>
+<div class="win" id="nav"><button id="prev" aria-label="Previous shelf">◀</button><span id="pageLbl">SHELF 1/1</span><button id="next" aria-label="Next shelf">▶</button></div>
+
+<div id="dock">
+  <div class="win" id="pick">
+    <label class="pickbtn"><input type="file" accept="image/*" capture="environment" hidden id="camIn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffe28a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5a2 2 0 0 1 2-2h2l1.4-2h6.2l1.4 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/></svg>TAKE PHOTO</label>
+    <div class="pickdiv" aria-hidden="true"></div>
+    <label class="pickbtn"><input type="file" accept="image/*" hidden id="libIn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c9d3ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9" r="1.4"/></svg>FROM GALLERY</label>
+  </div>
+  <button class="circ" id="fab" aria-label="Add a snack" aria-expanded="false"><span class="core">
+    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#ffe28a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5a2 2 0 0 1 2-2h2l1.4-2h6.2l1.4 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/><circle cx="17.6" cy="9.4" r=".5" fill="#ffe28a" stroke="none"/></svg>
+  </span></button>
+</div>
+<div class="win" id="panel">
+  <!-- setup: bring your own key -->
+  <div class="st col" id="sSetup">
+    <span class="big">WELCOME TO SNACKVENTORY</span>
+    <span class="dim">Paste an Anthropic API key. It goes from this browser straight to Anthropic and nowhere else. Use a key with a low spend limit.</span>
+    <div class="field"><input id="keyIn" type="password" placeholder="sk-ant-..." autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Anthropic API key"></div>
+    <span class="dim">It's kept only for this session. You'll paste it again each time you open the app.</span>
+    <div class="row"><button class="btn" id="keyLater">NOT NOW</button><button class="btn gold" id="keyGo">START ▶</button></div>
+  </div>
+  <!-- cooking -->
+  <div class="st" id="sCook">
+    <img class="thumb" id="cookImg" alt="Your photo">
+    <div class="txt">
+      <span class="big">SCANNING DISH<span class="blink">_</span></span>
+      <div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="dim" id="cookMsg">reading the plate...</span>
+    </div>
+    <button class="sq" id="cancel" aria-label="Cancel">✕</button>
+  </div>
+  <!-- new item -->
+  <div class="st col" id="sNew">
+    <span class="sub blink">✦ NEW ITEM GET ✦</span>
+    <div class="field tight"><input class="namein" id="nName" maxlength="40" aria-label="Item name"><span class="dim" aria-hidden="true">✎</span></div>
+    <span class="sub" id="nRar"></span>
+    <span class="dim" id="nFlav"></span>
+    <div class="field"><span class="dim">AT</span><input id="nPlace" placeholder="where are you eating?" maxlength="80"><span class="dim" id="nGps"></span></div>
+    <a class="osm hide" id="nOsm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">place name © OpenStreetMap contributors</a>
+    <button class="btn gold" id="collect">COLLECT ▶</button>
+  </div>
+  <!-- item detail -->
+  <div class="st col" id="sItem">
+    <div class="field tight"><input class="namein" id="iName" maxlength="40" aria-label="Item name"><span class="dim" aria-hidden="true">✎</span></div>
+    <span class="sub" id="iRar"></span>
+    <span class="dim" id="iFlav"></span>
+    <div class="field"><span class="dim">AT</span><input id="iPlace" placeholder="add a place" maxlength="80"><a id="iMap" class="dim maplink" target="_blank" rel="noopener noreferrer"></a></div>
+    <a class="osm hide" id="iOsm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">place name © OpenStreetMap contributors</a>
+    <div class="stars" id="iStars"></div>
+    <div class="row" id="iBtns"><button class="btn" id="iPhoto">PHOTO</button><button class="btn" id="iRemake">REMAKE</button><button class="btn red" id="iDel">RELEASE</button></div>
+    <div class="row hide" id="iConfirm"><span class="dim grow2">RELEASE FOR GOOD?</span><button class="btn" id="iNo">KEEP</button><button class="btn red" id="iYes">YES</button></div>
+  </div>
+  <!-- menu -->
+  <div class="st col" id="sMenu">
+    <span class="big">MENU</span>
+    <div class="row"><button class="btn" id="mExport">EXPORT BAG</button><label class="btn filebtn">IMPORT BAG<input type="file" accept="application/json,.json" hidden id="mImport"></label></div>
+    <label class="check"><input type="checkbox" id="mLoc"> INCLUDE MAP LOCATIONS IN EXPORT</label>
+    <label class="check"><input type="checkbox" id="mPlaces" checked> LOOK UP PLACE NAMES (OPENSTREETMAP)</label>
+    <span class="dim">Your bag lives only in this browser. Export now and then to keep a backup.</span>
+    <button class="btn red" id="mForget">FORGET MY API KEY</button>
+    <span class="dim credits">Models by Claude, through your own API key. Place names © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>, available under the ODbL. <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Photos go to Anthropic; your location goes to OpenStreetMap and Open-Meteo.</span>
+    <button class="btn gold" id="mClose">CLOSE</button>
+  </div>
+</div>
+<div id="photoView"><div class="win"><img id="pvImg" alt="Your photo"><div class="cap">TAP TO CLOSE</div></div></div>
+<div class="win" id="scanCard" aria-hidden="true"><div class="scanImg"><img id="scanImg" alt=""><i class="sweep"></i><i class="grid"></i></div></div>
+<div class="win" id="toast"></div>
+<div id="load">BOARDING...</div>
+</body>
+</html>
